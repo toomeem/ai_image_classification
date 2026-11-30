@@ -3,75 +3,12 @@ from pprint import pprint
 
 import requests
 from dotenv import load_dotenv
-from typesafe_sdk import Noul, Image
 
-from helper import image_path_to_data_url, filename_from_file_path, extract_image_data_from_data_url, get_clients, \
+from helper import image_path_to_data_url, filename_from_file_path, get_clients, \
     get_api_keys
 
 with open("./prompts/v1.txt", "r") as f:
     PROMPT = f.read().strip()
-
-
-def get_score__decider_v1_2(perplexity_client, image_data_url, prompt):
-    MODEL = "pplx-decider-v1.2"
-
-    # Submit the image and classification question
-    response = perplexity_client.decisions.create(
-        model=MODEL,
-        state=[
-            {
-                "type": "image_url",
-                "image_url": {
-                    "url": image_data_url
-                },
-            }
-        ],
-        questions={
-            "is_ai_generated": {
-                "type": "noul",
-                "instructions": prompt,
-            }
-        },
-    )
-
-    score = response.answers["is_ai_generated"].noul
-
-    return score
-
-
-def get_score__d1(liquid_api_key, image_data_url, prompt):
-    response = requests.post(
-        "https://api.liquid.ai/decisions/v1/systemone",
-        headers={"Authorization": f"Bearer {liquid_api_key}"},
-        json={
-            "model": "d1.2",
-            "state": prompt,
-            "images": [image_data_url],
-            "questions": {
-                "is_ai_generated": {
-                    "type": "noul",
-                    "instructions": "Is this image AI generated?",
-                }
-            },
-        },
-    )
-    score = response.json()["answers"]["is_ai_generated"]["noul"]
-    return score
-
-
-def get_score__jev(typesafe_client, image_data_url, prompt):
-    image = Image.from_base64(extract_image_data_from_data_url(image_data_url))
-    with typesafe_client as client:
-        response = client.system_one(
-            state=f"{prompt}\n\n{image}",
-            questions={
-                "is_ai_generated": Noul(
-                    instructions="Is this image AI generated?",
-                ),
-            },
-            extra_headers={"TypeSafe-Danger-Zone-Images": "true"}
-        )
-    return response.nouls["is_ai_generated"].noul
 
 
 def get_score__openrouter(openrouter_api_key, image_data_url, prompt, model):
@@ -80,7 +17,6 @@ def get_score__openrouter(openrouter_api_key, image_data_url, prompt, model):
         headers={"Authorization": f"Bearer {openrouter_api_key}"},
         json={
             "model": model.name,
-            # "model": "microsoft/microsoft-decision-1.1",
             "state": [
                 prompt,
                 {
@@ -111,12 +47,6 @@ def get_scores_for_all_models(api_keys, clients, image_data_url, prompt, model_l
     return {
         model.name: get_score__openrouter(api_keys["openrouter"], image_data_url, prompt, model) for model in model_list
     }
-    # return {
-    #     "decider_V1.2": get_score__decider_v1_2(clients["perplexity"], image_data_url, prompt),
-    #     "d1": get_score__d1(api_keys["liquid"], image_data_url, prompt),
-    #     "jev": get_score__openrouter(api_keys["openrouter"], image_data_url, prompt, "typesafe/jev-1.14"),
-    #     "microsoft_decision_1": get_score__openrouter(api_keys["openrouter"], image_data_url, prompt, "microsoft/microsoft-decision-1.1"),
-    # }
 
 
 def get_results_for_all_models(api_keys, clients, files, prompt, model_list):
