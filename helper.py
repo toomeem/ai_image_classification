@@ -60,6 +60,10 @@ def plot_score_diffs():
     with open("results/v1.json", "r") as f:
         results = json.load(f)
 
+    if "ai_image.jpg" not in results or "not_ai_image.jpg" not in results:
+        print("Skipping score diff plot: both 'ai_image.jpg' and 'not_ai_image.jpg' are required.")
+        return
+
     diffs = get_score_diff_dict(
         _extract_scores(results["ai_image.jpg"]),
         _extract_scores(results["not_ai_image.jpg"]),
