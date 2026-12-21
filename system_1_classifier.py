@@ -84,6 +84,7 @@ def get_results_for_all_models(api_keys, files, prompt, model_list, limit=None):
     if not model_list:
         raise ValueError("No eligible models selected; refusing to run.")
 
+    # limit=None or limit=-1 runs all files
     if limit is not None and limit >= 0:
         files = files[:limit]
 

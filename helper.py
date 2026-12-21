@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 
 
 def filename_from_file_path(file_path):
-    return file_path.split("/")[-1]
+    return Path(file_path).name
 
 
 def get_list_of_image_files():
@@ -15,9 +15,9 @@ def get_list_of_image_files():
     ai_dir = Path("./images/ai")
     not_ai_dir = Path("./images/not_ai")
 
-    files = [f"{unclassified_dir}/{f.name}" for f in unclassified_dir.iterdir() if f.is_file()]
-    files += [f"{ai_dir}/{f.name}" for f in ai_dir.iterdir() if f.is_file()]
-    files += [f"{not_ai_dir}/{f.name}" for f in not_ai_dir.iterdir() if f.is_file()]
+    files = [f.as_posix() for f in unclassified_dir.iterdir() if f.is_file()]
+    files += [f.as_posix() for f in ai_dir.iterdir() if f.is_file()]
+    files += [f.as_posix() for f in not_ai_dir.iterdir() if f.is_file()]
 
     return files
 
