@@ -117,7 +117,7 @@ def get_score__openrouter(openrouter_api_key, image_data_url, prompt, model, sta
         if response.status_code >= 400:
             msg = _get_error_message(response)
             if is_free and response.status_code == 429 and any(
-                tok in msg.lower() for tok in ("per-day", "per_day", "daily")
+                tok in msg.lower() for tok in ("per-day", "per_day", "per day", "daily")
             ):
                 state["free_daily_limit_hit"] = True
                 print(f"Free daily limit hit on {model.name}; skipping remaining :free calls: {msg}")
@@ -142,7 +142,7 @@ def get_score__openrouter(openrouter_api_key, image_data_url, prompt, model, sta
             data = response.json()
             score = data["answers"]["is_ai_generated"]["noul"]
             usage = data.get("usage", {})
-            if not isinstance(score, (int, float)) or isinstance(score, bool):
+            if not isinstance(score, (int, float)) or isinstance(score, bool) or not 0 <= score <= 1:
                 raise ValueError("Invalid noul score")
         except (ValueError, KeyError, TypeError):
             print(f"Error {model.name}: unexpected response body")

@@ -59,7 +59,7 @@ def _extract_scores(entry):
     scores = {}
     for model, data in items.items():
         score = data.get("score") if isinstance(data, dict) else data
-        if isinstance(score, (int, float)) and not isinstance(score, bool):
+        if isinstance(score, (int, float)) and not isinstance(score, bool) and 0 <= score <= 1:
             scores[model] = score
     return scores
 
@@ -77,6 +77,7 @@ def plot_score_diffs():
         _extract_scores(results["not_ai_image.jpg"]),
     )
     if not diffs:
+        Path("diff.png").unlink(missing_ok=True)
         print("Skipping score diff plot: no common scored models found.")
         return
     sorted_diffs = sorted(diffs.items(), key=lambda item: item[1])
