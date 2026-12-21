@@ -81,8 +81,28 @@ def get_scores_for_all_models(api_keys, image_data_url, prompt, model_list):
 
 
 def get_results_for_all_models(api_keys, files, prompt, model_list, limit=None):
+    if not model_list:
+        raise ValueError("No eligible models selected; refusing to run.")
+
     if limit is not None and limit >= 0:
         files = files[:limit]
+
+    if not files:
+        raise ValueError("No image files selected; refusing to run.")
+
+    seen = {}
+    duplicates = []
+    for file_path in files:
+        name = filename_from_file_path(file_path)
+        if name in seen:
+            duplicates.append((name, seen[name], file_path))
+        else:
+            seen[name] = file_path
+    if duplicates:
+        details = ", ".join(
+            f"{name} ({first}, {second})" for name, first, second in duplicates
+        )
+        raise ValueError(f"Duplicate image basenames detected: {details}")
 
     results = {}
 
@@ -114,6 +134,8 @@ if __name__ == "__main__":
     api_keys = get_api_keys()
 
     model_list = get_model_list(api_keys["openrouter"])
+    if not model_list:
+        raise RuntimeError("No eligible image decision models returned by OpenRouter.")
     # get_results_for_all_models(api_keys, get_list_of_image_files(), PROMPT, model_list)
     results = get_results_for_all_models(api_keys, ["images/ai/ai_image.jpg"], PROMPT, model_list)
     pprint(results)

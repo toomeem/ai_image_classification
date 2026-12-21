@@ -44,6 +44,8 @@ def get_score_diff_dict(dict1, dict2):
 
 
 def save_results(results):
+    if not results or any(not _extract_scores(entry) for entry in results.values()):
+        raise ValueError("Refusing to overwrite results/v1.json with empty results.")
     with open("results/v1.json", "w") as f:
         json.dump(results, f, indent=4)
 
