@@ -5,11 +5,18 @@ import requests
 from dotenv import load_dotenv
 
 from helper import image_path_to_data_url, filename_from_file_path, get_clients, \
-    get_api_keys
+    get_api_keys, save_results, plot_score_diffs
 
 with open("./prompts/v1.txt", "r") as f:
     PROMPT = f.read().strip()
 
+
+def get_model_list(openrouter_api_key):
+    response = requests.get(
+        "https://openrouter.ai/api/models",
+        headers={"Authorization": f"Bearer {openrouter_api_key}"}
+    )
+    return response.json()["models"]
 
 def get_score__openrouter(openrouter_api_key, image_data_url, prompt, model):
     response = requests.post(
@@ -57,6 +64,7 @@ def get_results_for_all_models(api_keys, clients, files, prompt, model_list):
         file_name = filename_from_file_path(file_path)
 
         results[file_name] = get_scores_for_all_models(api_keys, clients, image_data_url, prompt, model_list)
+        time.sleep(1)
 
     return results
 
@@ -86,7 +94,7 @@ if __name__ == "__main__":
         Model("heygen/heygen-decision-1"),
         Model("heygen/heygen-decision-1-turbo"),
         Model("liquid/d1.2"),
-        Model("liquid/d1.2-ultra"),
+        # Model("liquid/d1.2-ultra"),
         Model("liquid/d1-ultra"),
         Model("microsoft/microsoft-decision-1.1"),
         Model("morph/reflex"),
@@ -111,5 +119,5 @@ if __name__ == "__main__":
     total_time = time.time() - start
     print(f"\n\nTotal time: {total_time:.2f} seconds")
 
-    # save_results(results)
-    # plot_score_diffs()
+    save_results(results)
+    plot_score_diffs()

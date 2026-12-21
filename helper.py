@@ -38,7 +38,7 @@ def extract_image_data_from_data_url(image_data_url):
 def get_clients():
     timeout = 30
     return {
-        "typesafe": TypeSafeClient(api_key=os.getenv("TYPESAFE_API_KEY"), timeout=timeout),
+        # "typesafe": TypeSafeClient(api_key=os.getenv("TYPESAFE_API_KEY"), timeout=timeout),
         "openrouter": OpenRouter(api_key=os.getenv("OPENROUTER_API_KEY"))
     }
 
@@ -67,7 +67,7 @@ def plot_score_diffs():
     with open("results/v1.json", "r") as f:
         results = json.load(f)
 
-    diffs = get_score_diff_dict(results["ai_image.jpg"], results["not_ai_image.jpg"])
+    diffs = get_score_diff_dict(results["images/ai/ai_image.jpg"], results["images/not_ai/not_ai_image.jpg"])
     sorted_diffs = sorted(diffs.items(), key=lambda item: item[1])
     names = [name for name, _ in sorted_diffs]
     values = [value for _, value in sorted_diffs]
