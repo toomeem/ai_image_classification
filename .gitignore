@@ -1,5 +1,4 @@
 .env
-!/.env
 /images/unclassified/*
 /images/ai/*
 /images/not_ai/*

@@ -4,8 +4,6 @@ import os
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-from openrouter import OpenRouter
-from typesafe_sdk import TypeSafeClient
 
 
 def filename_from_file_path(file_path):
@@ -17,9 +15,9 @@ def get_list_of_image_files():
     ai_dir = Path("./images/ai")
     not_ai_dir = Path("./images/not_ai")
 
-    files = ["./images/unclassified" + f.name for f in unclassified_dir.iterdir() if f.is_file()]
-    files += ["./images/ai" + f.name for f in ai_dir.iterdir() if f.is_file()]
-    files += ["./images/not_ai" + f.name for f in not_ai_dir.iterdir() if f.is_file()]
+    files = [f"{unclassified_dir}/{f.name}" for f in unclassified_dir.iterdir() if f.is_file()]
+    files += [f"{ai_dir}/{f.name}" for f in ai_dir.iterdir() if f.is_file()]
+    files += [f"{not_ai_dir}/{f.name}" for f in not_ai_dir.iterdir() if f.is_file()]
 
     return files
 
@@ -31,21 +29,8 @@ def image_path_to_data_url(file_path):
     return f"data:{"image/jpeg"};base64,{encoded_image}"
 
 
-def extract_image_data_from_data_url(image_data_url):
-    return image_data_url.split("base64,")[1]
-
-
-def get_clients():
-    timeout = 30
-    return {
-        # "typesafe": TypeSafeClient(api_key=os.getenv("TYPESAFE_API_KEY"), timeout=timeout),
-        "openrouter": OpenRouter(api_key=os.getenv("OPENROUTER_API_KEY"))
-    }
-
-
 def get_api_keys():
     return {
-        "liquid": os.getenv("LIQUID_API_KEY"),
         "openrouter": os.getenv("OPENROUTER_API_KEY"),
     }
 
@@ -63,11 +48,20 @@ def save_results(results):
         json.dump(results, f, indent=4)
 
 
+def _extract_scores(entry):
+    if "results" in entry and isinstance(entry["results"], dict):
+        return {model: data["score"] for model, data in entry["results"].items()}
+    return entry
+
+
 def plot_score_diffs():
     with open("results/v1.json", "r") as f:
         results = json.load(f)
 
-    diffs = get_score_diff_dict(results["images/ai/ai_image.jpg"], results["images/not_ai/not_ai_image.jpg"])
+    diffs = get_score_diff_dict(
+        _extract_scores(results["ai_image.jpg"]),
+        _extract_scores(results["not_ai_image.jpg"]),
+    )
     sorted_diffs = sorted(diffs.items(), key=lambda item: item[1])
     names = [name for name, _ in sorted_diffs]
     values = [value for _, value in sorted_diffs]
