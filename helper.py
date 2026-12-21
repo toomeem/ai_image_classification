@@ -44,16 +44,24 @@ def get_score_diff_dict(dict1, dict2):
 
 
 def save_results(results):
-    if not results or any(not _extract_scores(entry) for entry in results.values()):
+    if (
+        not results
+        or any(not (e.get("results") if isinstance(e, dict) and "results" in e else e) for e in results.values())
+        or not any(_extract_scores(e) for e in results.values())
+    ):
         raise ValueError("Refusing to overwrite results/v1.json with empty results.")
     with open("results/v1.json", "w") as f:
         json.dump(results, f, indent=4)
 
 
 def _extract_scores(entry):
-    if "results" in entry and isinstance(entry["results"], dict):
-        return {model: data["score"] for model, data in entry["results"].items()}
-    return entry
+    items = entry["results"] if "results" in entry and isinstance(entry["results"], dict) else entry
+    scores = {}
+    for model, data in items.items():
+        score = data.get("score") if isinstance(data, dict) else data
+        if isinstance(score, (int, float)) and not isinstance(score, bool):
+            scores[model] = score
+    return scores
 
 
 def plot_score_diffs():
@@ -68,6 +76,9 @@ def plot_score_diffs():
         _extract_scores(results["ai_image.jpg"]),
         _extract_scores(results["not_ai_image.jpg"]),
     )
+    if not diffs:
+        print("Skipping score diff plot: no common scored models found.")
+        return
     sorted_diffs = sorted(diffs.items(), key=lambda item: item[1])
     names = [name for name, _ in sorted_diffs]
     values = [value for _, value in sorted_diffs]
